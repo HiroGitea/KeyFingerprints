@@ -1,5 +1,7 @@
 # KeyFingerprints
 
+English | [简体中文](doc/README.zh-CN.md) | [日本語](doc/README.ja.md)
+
 Self-hosted Rust device-fingerprinting, anti-account-sharing, and continuous behavioral risk engine with native **Pocket ID**, **OIDC Risk Broker**, **L7 TLS JA4 Reverse Proxy**, and **`cloudflared` (Cloudflare Tunnel)** support.
 
 ## Architecture
