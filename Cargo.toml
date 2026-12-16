@@ -1,0 +1,62 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/kf-core",
+    "crates/kf-geo",
+    "crates/kf-store",
+    "crates/kf-pocketid",
+    "crates/kf-oidc-broker",
+    "crates/kf-proxy",
+    "crates/kf-server",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[workspace.dependencies]
+kf-core = { path = "crates/kf-core" }
+kf-geo = { path = "crates/kf-geo" }
+kf-store = { path = "crates/kf-store" }
+kf-pocketid = { path = "crates/kf-pocketid" }
+kf-oidc-broker = { path = "crates/kf-oidc-broker" }
+
+axum = "0.8"
+base64 = "0.22"
+bytes = "1"
+futures-util = "0.3"
+hex = "0.4"
+hmac = "0.12"
+http-body-util = "0.1"
+hyper = { version = "1", features = ["http1", "http2", "server", "client"] }
+hyper-util = { version = "0.1", features = ["tokio", "server-auto", "http1", "http2"] }
+maxminddb = "0.24"
+p256 = { version = "0.13", features = ["ecdsa", "jwk"] }
+rand = "0.8"
+rcgen = "0.13"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "stream"] }
+rsa = { version = "0.9", features = ["sha2"] }
+rusqlite = { version = "0.32", features = ["bundled"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+rustls-pemfile = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+subtle = "2"
+thiserror = "2"
+tokio = { version = "1", features = ["full"] }
+tokio-rustls = "0.26"
+toml = "0.8"
+tower = "0.5"
+tower-http = { version = "0.6", features = ["cors", "limit", "timeout", "trace"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+url = "2"
+uuid = { version = "1", features = ["v4"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }

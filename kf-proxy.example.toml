@@ -1,0 +1,38 @@
+# KeyFingerprints L7 Proxy example configuration (copy to kf-proxy.toml)
+
+bind_addr = "127.0.0.1:8443"
+upstream_url = "http://127.0.0.1:1411"   # e.g. Pocket ID or protected web app
+database_path = "keyfingerprints.db"     # share with kf-server for unified state
+
+# "tls"         -> Direct TLS termination with real FoxIO JA4 extraction from ClientHello
+# "cloudflared" -> Plain HTTP listener behind Cloudflare Tunnel (reads CF-Connecting-IP,
+#                  CF-IPCountry/City/Latitude/Longitude, optional CF-JA4; never fingerprints
+#                  cloudflared's local socket TLS)
+mode = "cloudflared"
+
+enforcement_mode = "enforce"
+# MUST match kf-server's signing_secret so kf_device cookies verify across both processes.
+# signing_secret = "replace-with-32-byte-random-hex"
+
+# Used only when mode = "tls" (auto-generates dev self-signed cert if omitted)
+# tls_cert_path = "/etc/certs/fullchain.pem"
+# tls_key_path = "/etc/certs/privkey.pem"
+
+# Used when mode = "cloudflared" (fail-closed: direct connections from other IPs get 403)
+trusted_proxy_ips = ["127.0.0.1", "::1", "172.16.0.0/12"]
+
+# Optional: automatically hash an upstream session cookie for session binding
+# session_cookie_name = "__Host-access_token"
+auto_bind_session_on_set_cookie = true
+fail_closed_unknown_session = true
+max_request_body_bytes = 16777216 # 16 MiB
+
+# Optional offline MaxMind GeoLite2 MMDB paths for direct-TLS GeoIP/ASN enrichment
+# geolite_city_db_path = "/data/GeoLite2-City.mmdb"
+# geolite_asn_db_path = "/data/GeoLite2-ASN.mmdb"
+
+# Login JSON response paths where kf-proxy extracts real user `id`/`sub` alongside Set-Cookie
+login_account_id_paths = ["/api/webauthn/login/finish", "/api/one-time-access-token"]
+
+# Paths that strictly require a valid signed kf_device cookie (and non-blocked device)
+protected_paths = ["/api/users/me/webauthn-credentials"]

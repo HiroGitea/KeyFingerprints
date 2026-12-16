@@ -1,0 +1,88 @@
+# KeyFingerprints example configuration
+# Copy to kf.toml or override any key via KF_* environment variables.
+
+bind_addr = "127.0.0.1:8080"
+database_path = "keyfingerprints.db"
+
+# "shadow" logs decisions and anomaly rates without blocking (recommended for initial rollout).
+# "enforce" actively denies high-risk logins and revokes compromised sessions.
+enforcement_mode = "enforce"
+
+# Secret used to sign HttpOnly device cookies and outbound webhook payloads.
+# Required in production; auto-generated ephemeral key if omitted.
+# signing_secret = "replace-with-32-byte-random-hex"
+
+# Fail-closed Bearer keys. Endpoints return 404 when unset.
+# api_key = "kf_api_replace_me"
+# admin_key = "kf_admin_replace_me"
+
+# Only enable when behind a trusted reverse proxy / TLS terminator that injects X-Forwarded-For / X-JA4-Fingerprint.
+trust_proxy_headers = false
+# Enable when behind `cloudflared` (Cloudflare Tunnel): reads CF-Connecting-IP, CF-IPCountry/City/Latitude/Longitude,
+# optional CF-JA4, and sets Secure on kf_device cookies.
+cloudflare_tunnel = false
+trusted_proxy_ips = ["127.0.0.1", "::1", "172.16.0.0/12"]
+fail_closed_unknown_session = true
+ja4_header = "x-ja4-fingerprint"
+ip_header = "x-forwarded-for"
+# Optional offline MaxMind GeoLite2 MMDB paths (useful for direct-TLS or adding ASN on Cloudflare Free)
+# geolite_city_db_path = "/data/GeoLite2-City.mmdb"
+# geolite_asn_db_path = "/data/GeoLite2-ASN.mmdb"
+
+[policy]
+nonce_ttl_secs = 60
+ts_skew_secs = 30
+event_ttl_secs = 3600
+
+# Account sharing defense: hard device quota + replacement cooldown
+max_devices_per_account = 3
+device_replace_window_secs = 2592000 # 30 days
+max_device_replaces_per_window = 2
+
+# Concurrent multi-device / impossible travel detection
+concurrency_window_secs = 600 # 10 minutes
+max_concurrent_distinct_devices = 1
+max_travel_speed_kmh = 900.0
+
+# Unsupervised ML thresholds
+min_baseline_events = 5
+step_up_risk_threshold = 55
+deny_risk_threshold = 80
+
+# Netdata-style rolling behavior anomaly rate
+behavior_window_secs = 60
+behavior_rolling_windows = 15
+behavior_anomaly_rate_warn = 0.45
+behavior_anomaly_rate_deny = 0.70
+behavior_sustained_windows = 3
+
+[pocket_id]
+enabled = false
+# base_url = "https://id.example.com"
+# api_key = "pocket-id-admin-api-key"
+# audit_stream_token = "Bearer your-shared-secret"
+# audit_stream_auth_header = "authorization"
+# auto_revoke_on_deny = true
+
+[oidc_broker]
+enabled = false
+issuer_url = "https://guard.example.com/oidc"
+sdk_base_url = "https://guard.example.com"
+upstream_issuer = "https://id.example.com"
+upstream_jwks_uri = "https://id.example.com/.well-known/jwks.json"
+upstream_authorize_url = "https://id.example.com/authorize"
+upstream_token_url = "https://id.example.com/api/oidc/token"
+upstream_userinfo_url = "https://id.example.com/api/oidc/userinfo"
+upstream_client_id = "pocket-id-broker-client"
+# upstream_client_secret = "replace-me"
+require_fingerprint_challenge = true
+
+# [[oidc_broker.clients]]
+# client_id = "my-protected-app"
+# client_secret = "app-secret"
+# redirect_uris = ["https://app.example.com/auth/callback"]
+# allow_refresh = true
+
+[webhook]
+# url = "https://hooks.example.com/kf-alerts"
+# secret = "optional-hmac-secret"
